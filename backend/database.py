@@ -1,0 +1,33 @@
+# Внешние зависимости
+from sqlalchemy.ext.asyncio import (
+    AsyncSession, async_sessionmaker,
+    create_async_engine
+)
+# Внутренние модули
+from backend.config import cfg
+
+
+# Получаем конфиг
+engine = create_async_engine(cfg.DATABASE_URL)
+AsyncSessionLocal = async_sessionmaker(
+    engine,
+    expire_on_commit=False,
+    class_=AsyncSession
+)
+
+
+# Декоратор подключения к базе данных
+def connection(method):
+    async def wrapper(*args, **kwargs):
+        if kwargs.pop('no_decor', False):
+            return await method(*args, **kwargs)
+
+        async with AsyncSessionLocal() as session:
+            try:
+                return await method(*args, session=session, **kwargs)
+
+            except Exception as e:
+                await session.rollback()
+                raise e
+
+    return wrapper

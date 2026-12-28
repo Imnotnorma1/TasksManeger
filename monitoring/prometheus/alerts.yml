@@ -1,0 +1,47 @@
+groups:
+  - name: task-manager
+    rules:
+      - alert: BackendDown
+        expr: up{job="task-manager"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Task Manager API is unreachable"
+      - alert: DatabaseDown
+        expr: taskmanager_db_up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "PostgreSQL connection is unavailable"
+      - alert: NodeExporterDown
+        expr: up{job="node-exporter"} == 0
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Node Exporter is unreachable"
+  - name: host
+    rules:
+      - alert: HighCPU
+        expr: 100 * (1 - avg by(instance) (rate(node_cpu_seconds_total{mode="idle"}[2m]))) > 85
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "CPU usage above 85% for 5 minutes"
+      - alert: HighMemory
+        expr: 100 * (1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes) > 85
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "RAM usage above 85% for 5 minutes"
+      - alert: HighDisk
+        expr: 100 * (1 - node_filesystem_avail_bytes{mountpoint="/"} / node_filesystem_size_bytes{mountpoint="/"}) > 90
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Root filesystem usage above 90% for 5 minutes"
