@@ -5,25 +5,20 @@ metadata:
   namespace: task-manager
 spec:
   replicas: 2
-
   selector:
     matchLabels:
       app: backend
-
   strategy:
     type: RollingUpdate
     rollingUpdate:
       maxSurge: 1
       maxUnavailable: 0
-
   template:
     metadata:
       labels:
         app: backend
-
     spec:
       automountServiceAccountToken: false
-
       topologySpreadConstraints:
         - maxSkew: 1
           topologyKey: kubernetes.io/hostname
@@ -31,26 +26,21 @@ spec:
           labelSelector:
             matchLabels:
               app: backend
-
       containers:
         - name: backend
-          image: ghcr.io/imnotnorma1/tasksmaneger-backend:v1.0.0
+          image: ghcr.io/imnotnorma1/tasksmaneger-backend:sha-153f35725098280c7f625f10f97dbf9c8c9a02cd
           imagePullPolicy: IfNotPresent
-
           ports:
             - name: http
               containerPort: 8000
-
           envFrom:
             - configMapRef:
                 name: task-manager-config
             - secretRef:
                 name: postgres-secret
-
           env:
             - name: APP_VERSION
               value: "1.0.0"
-
           resources:
             requests:
               cpu: "100m"
@@ -58,14 +48,12 @@ spec:
             limits:
               cpu: "500m"
               memory: "512Mi"
-
           startupProbe:
             httpGet:
               path: /api/info
               port: http
             periodSeconds: 5
             failureThreshold: 24
-
           readinessProbe:
             httpGet:
               path: /health
@@ -73,7 +61,6 @@ spec:
             periodSeconds: 10
             timeoutSeconds: 3
             failureThreshold: 3
-
           livenessProbe:
             httpGet:
               path: /api/info
@@ -81,7 +68,6 @@ spec:
             periodSeconds: 15
             timeoutSeconds: 3
             failureThreshold: 3
-
 ---
 apiVersion: v1
 kind: Service
@@ -92,10 +78,8 @@ metadata:
     app: backend
 spec:
   type: ClusterIP
-
   selector:
     app: backend
-
   ports:
     - name: http
       port: 8000
