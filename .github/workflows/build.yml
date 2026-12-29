@@ -14,12 +14,17 @@ on:
       - "alembic.ini.example"
       - ".dockerignore"
       - ".github/workflows/build.yml"
+      - "VERSION"
 
   workflow_dispatch:
 
 permissions:
   contents: read
   packages: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
 
 env:
   REGISTRY: ghcr.io
@@ -84,3 +89,87 @@ jobs:
             docker tag "$IMAGE:sha-$GITHUB_SHA" "$IMAGE:$GITHUB_REF_NAME"
             docker push "$IMAGE:$GITHUB_REF_NAME"
           fi
+
+  update-manifests:
+    name: Update Kubernetes manifests
+    needs: build
+
+    if: github.ref == 'refs/heads/master'
+
+    runs-on: ubuntu-24.04
+
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout master
+        uses: actions/checkout@v6
+        with:
+          ref: master
+
+      - name: Verify source revision
+        run: |
+          if [ "$(git rev-parse HEAD)" != "$GITHUB_SHA" ]; then
+            echo "Master has changed during the build"
+            exit 1
+          fi
+
+      - name: Update Kubernetes manifests
+        run: |
+          TAG="sha-${GITHUB_SHA}"
+
+          export APP_VERSION="$(cat VERSION)"
+          export BACKEND_IMAGE="${IMAGE_PREFIX}-backend:${TAG}"
+          export FRONTEND_IMAGE="${IMAGE_PREFIX}-frontend:${TAG}"
+          export ALEMBIC_IMAGE="${IMAGE_PREFIX}-alembic:${TAG}"
+          export JOB_NAME="alembic-${GITHUB_SHA}"
+
+          echo "Deploying version: ${APP_VERSION}"
+          echo "Image tag: ${TAG}"
+
+          yq -i '
+            (select(.kind == "Deployment")
+            | .spec.template.spec.containers[]
+            | select(.name == "backend")
+            | .image) = strenv(BACKEND_IMAGE)
+          ' k8s/40-backend.yaml
+
+          yq -i '
+            (select(.kind == "Deployment")
+            | .spec.template.spec.containers[]
+            | select(.name == "backend")
+            | .env[]
+            | select(.name == "APP_VERSION")
+            | .value) = strenv(APP_VERSION)
+          ' k8s/40-backend.yaml
+
+          yq -i '
+            (select(.kind == "Deployment")
+            | .spec.template.spec.containers[]
+            | select(.name == "frontend")
+            | .image) = strenv(FRONTEND_IMAGE)
+          ' k8s/60-frontend.yaml
+
+          yq -i '
+            .metadata.name = strenv(JOB_NAME)
+            | (.spec.template.spec.containers[]
+            | select(.name == "alembic")
+            | .image) = strenv(ALEMBIC_IMAGE)
+          ' k8s/30-alembic.yaml
+
+      - name: Commit and push manifests
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add k8s/30-alembic.yaml
+          git add k8s/40-backend.yaml
+          git add k8s/60-frontend.yaml
+
+          if git diff --cached --quiet; then
+            echo "No manifest changes"
+            exit 0
+          fi
+
+          git commit -m "Deploy $(cat VERSION) - ${GITHUB_SHA}"
+          git push origin HEAD:master
