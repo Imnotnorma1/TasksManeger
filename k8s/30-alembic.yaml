@@ -1,0 +1,67 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: alembic-v1-0-0
+  namespace: task-manager
+
+spec:
+  completions: 1
+  parallelism: 1
+  backoffLimit: 2
+  activeDeadlineSeconds: 300
+
+  template:
+    metadata:
+      labels:
+        app: alembic
+
+    spec:
+      restartPolicy: Never
+
+      nodeSelector:
+        kubernetes.io/hostname: k3s-worker
+
+      initContainers:
+        - name: wait-for-db
+          image: postgres:16-alpine
+
+          envFrom:
+            - configMapRef:
+                name: task-manager-config
+
+          command:
+            - sh
+            - -c
+            - |
+              until pg_isready \
+                -h "$POSTGRES_HOST" \
+                -p "$POSTGRES_PORT" \
+                -U "$POSTGRES_USER" \
+                -d "$POSTGRES_DB"; do
+                echo "Waiting for PostgreSQL..."
+                sleep 2
+              done
+
+      containers:
+        - name: alembic
+          image: ghcr.io/imnotnorma1/tasksmaneger-alembic:v1.0.0
+          imagePullPolicy: IfNotPresent
+
+          envFrom:
+            - configMapRef:
+                name: task-manager-config
+            - secretRef:
+                name: postgres-secret
+
+          args:
+            - alembic
+            - upgrade
+            - head
+
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "64Mi"
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
