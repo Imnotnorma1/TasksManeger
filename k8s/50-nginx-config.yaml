@@ -3,6 +3,8 @@ kind: ConfigMap
 metadata:
   name: nginx-config
   namespace: task-manager
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2"
 data:
   default.conf: |
     server {

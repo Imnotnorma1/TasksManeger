@@ -1,0 +1,34 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: task-manager
+  namespace: argocd
+
+spec:
+  project: task-manager
+
+  source:
+    repoURL: https://github.com/Imnotnorma1/TasksManeger.git
+    targetRevision: master
+    path: k8s
+
+    directory:
+      exclude: "00-namespace.yaml"
+
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: task-manager
+
+  syncPolicy:
+    automated:
+      enabled: true
+      prune: false
+      selfHeal: true
+      allowEmpty: false
+
+    retry:
+      limit: 3
+      backoff:
+        duration: 5s
+        factor: 2
+        maxDuration: 1m

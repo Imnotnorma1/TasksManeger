@@ -1,0 +1,42 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: task-manager
+  namespace: argocd
+
+spec:
+  description: Task Manager GitOps Project
+
+  sourceRepos:
+    - https://github.com/Imnotnorma1/TasksManeger.git
+
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: task-manager
+
+  clusterResourceWhitelist: []
+
+  namespaceResourceWhitelist:
+    - group: ""
+      kind: ConfigMap
+
+    - group: ""
+      kind: Service
+
+    - group: ""
+      kind: Pod
+
+    - group: ""
+      kind: PersistentVolumeClaim
+
+    - group: apps
+      kind: Deployment
+
+    - group: apps
+      kind: StatefulSet
+
+    - group: apps
+      kind: ReplicaSet
+
+    - group: batch
+      kind: Job
