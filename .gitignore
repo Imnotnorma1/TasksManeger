@@ -9,3 +9,16 @@ dist/
 
 alembic.ini
 .idea
+
+# Terraform
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+*.tfplan
+crash.log
+
+# SSH keys
+*.ppk
+k3s_lab_ed25519

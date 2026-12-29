@@ -18,10 +18,8 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.alembic
-      network: host
-      args:
-        - http_proxy=http://127.0.0.1:10808
-        - https_proxy=http://127.0.0.1:10808
+    env_file:
+      - .env
     depends_on:
       db:
         condition: service_healthy
@@ -32,10 +30,6 @@ services:
   backend:
     build:
       context: ./backend
-      network: host
-      args:
-        - http_proxy=http://127.0.0.1:10808
-        - https_proxy=http://127.0.0.1:10808
     env_file:
       - .env
     ports:
@@ -48,10 +42,6 @@ services:
   frontend:
     build:
       context: ./frontend
-      network: host
-      args:
-        - http_proxy=http://127.0.0.1:10808
-        - https_proxy=http://127.0.0.1:10808
     ports:
       - "127.0.0.1:8080:80"
     restart: unless-stopped

@@ -1,0 +1,4 @@
+ssh_private_key_path = "C:/Users/admin/Documents/k3s_lab_ed25519"
+
+control_host_key = "ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBN19UCnxNN9f8xvm/ssvRqMIijifg8fOKtOSsb4I2g8r/Ix88kGNxVQG6EwbTj3ttr5amf9w1NuLXwhFDzuy+vw= root@k3s-control"
+worker_host_key  = "ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBD2hXisFlOcomGjoti6AqhdlGNooN+qSTxcchEV/Tn3hvCKoWyEiWqblV0gSGKcoBTuCFLNpmjBAnNQ71FgD1C0= root@k3s-worker"
