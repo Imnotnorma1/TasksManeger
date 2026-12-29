@@ -1,7 +1,7 @@
 apiVersion: batch/v1
 kind: Job
 metadata:
-  name: alembic-153f35725098280c7f625f10f97dbf9c8c9a02cd
+  name: alembic-e2a48223c33fa61498235f859635ec9796ba2a00
   namespace: task-manager
   annotations:
     argocd.argoproj.io/sync-wave: "-1"
@@ -38,7 +38,7 @@ spec:
               done
       containers:
         - name: alembic
-          image: ghcr.io/imnotnorma1/tasksmaneger-alembic:sha-153f35725098280c7f625f10f97dbf9c8c9a02cd
+          image: ghcr.io/imnotnorma1/tasksmaneger-alembic:sha-e2a48223c33fa61498235f859635ec9796ba2a00
           imagePullPolicy: IfNotPresent
           envFrom:
             - configMapRef:

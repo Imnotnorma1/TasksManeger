@@ -28,7 +28,7 @@ spec:
               app: frontend
       containers:
         - name: frontend
-          image: ghcr.io/imnotnorma1/tasksmaneger-frontend:sha-153f35725098280c7f625f10f97dbf9c8c9a02cd
+          image: ghcr.io/imnotnorma1/tasksmaneger-frontend:sha-e2a48223c33fa61498235f859635ec9796ba2a00
           imagePullPolicy: IfNotPresent
           ports:
             - name: http

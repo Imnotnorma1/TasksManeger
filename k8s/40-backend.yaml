@@ -28,7 +28,7 @@ spec:
               app: backend
       containers:
         - name: backend
-          image: ghcr.io/imnotnorma1/tasksmaneger-backend:sha-153f35725098280c7f625f10f97dbf9c8c9a02cd
+          image: ghcr.io/imnotnorma1/tasksmaneger-backend:sha-e2a48223c33fa61498235f859635ec9796ba2a00
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
@@ -40,7 +40,7 @@ spec:
                 name: postgres-secret
           env:
             - name: APP_VERSION
-              value: "1.0.0"
+              value: "2.0.0"
           resources:
             requests:
               cpu: "100m"
