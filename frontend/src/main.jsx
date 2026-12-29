@@ -18,6 +18,7 @@ function App() {
   const [version, setVersion] = useState('');
   const [value, setValue] = useState('');
   const [filter, setFilter] = useState('all');
+  const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -54,6 +55,7 @@ function App() {
       setTasks(old => [task, ...old]);
       setValue('');
       setFilter('all');
+      setSearch('');
     });
   }
   function toggle(id) {
@@ -71,7 +73,17 @@ function App() {
 
   const done = tasks.filter(t => t.completed).length;
   const percent = tasks.length ? Math.round(done / tasks.length * 100) : 0;
-  const visible = tasks.filter(t => filter === 'all' || (filter === 'done' ? t.completed : !t.completed));
+  const visible = tasks.filter(task => {
+    const matchesFilter =
+      filter === 'all' ||
+      (filter === 'done' ? task.completed : !task.completed);
+
+    const matchesSearch = task.title
+      .toLowerCase()
+      .includes(search.trim().toLowerCase());
+
+    return matchesFilter && matchesSearch;
+  });
 
   return (
     <main className="shell">
@@ -110,8 +122,25 @@ function App() {
               <button type="button" aria-pressed={key === filter} key={key} className={key === filter ? 'selected' : ''} onClick={() => setFilter(key)}>{label}</button>)}
           </div>
         </div>
+        <div className="search">
+          <input
+            type="search"
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+            placeholder="Поиск по названию задачи..."
+            aria-label="Поиск задач"
+          />
+        </div>
         {loading ? <div className="empty">Загрузка задач…</div> : !visible.length ?
-          <div className="empty"><span className="empty-mark">✓</span><strong>{filter === 'all' ? 'Пока нет задач' : 'Нет задач в этой категории'}</strong>
+          <div className="empty">
+            <span className="empty-mark">✓</span>
+            <strong>
+              {search.trim()
+                ? 'Ничего не найдено'
+                : filter === 'all'
+                  ? 'Пока нет задач'
+                  : 'Нет задач в этой категории'}
+            </strong>
             <span>{filter === 'all' && connected ? 'Добавьте первую задачу выше.' : 'Выберите другой фильтр или добавьте задачу.'}</span></div> :
           <ul className="tasks">{visible.map(t => (
             <li key={t.id} className={t.completed ? 'completed' : ''}>

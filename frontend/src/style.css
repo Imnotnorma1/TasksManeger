@@ -71,3 +71,19 @@ footer { text-align: center; font-size: 12px; color: var(--muted); padding: 26px
   .list-head { flex-wrap: wrap; }
   .filters button { padding: 7px 9px; }
 }
+.search {
+  margin: 8px 0 16px;
+}
+
+.search input {
+  width: 100%;
+  border: 1px solid #d7dcd6;
+  border-radius: 9px;
+  background: #fbfcfa;
+  padding: 12px 15px;
+  color: inherit;
+}
+
+.search input::placeholder {
+  color: var(--muted);
+}
